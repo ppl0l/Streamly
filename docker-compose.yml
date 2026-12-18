@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: streamly_mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: streamly_root_password
+      MYSQL_DATABASE: streamly_db
+      MYSQL_USER: streamly_user
+      MYSQL_PASSWORD: streamly_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./server/src/migrations/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pstreamly_root_password"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - streamly_network
+
+volumes:
+  mysql_data:
+    name: streamly_mysql_data
+    driver: local
+
+networks:
+  streamly_network:
+    name: streamly_network
+    driver: bridge
